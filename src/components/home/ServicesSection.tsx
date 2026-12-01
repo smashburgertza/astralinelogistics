@@ -1,4 +1,4 @@
-import { PlaneTakeoff, Ship, Container, PackageCheck, ShieldCheck, Zap, LucideIcon } from 'lucide-react';
+import { PlaneTakeoff, Ship, Container, PackageCheck, ShieldCheck, Zap, Car, ShoppingBag, ShoppingCart, Briefcase, Warehouse, Truck, LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { cn } from '@/lib/utils';
@@ -12,48 +12,22 @@ const iconMap: Record<string, LucideIcon> = {
   PackageCheck: PackageCheck,
   ShieldCheck: ShieldCheck,
   Zap: Zap,
-  Warehouse: Container,
-  Truck: Container,
+  Warehouse: Warehouse,
+  Truck: Truck,
   Package: PackageCheck,
+  Car: Car,
+  ShoppingBag: ShoppingBag,
+  ShoppingCart: ShoppingCart,
+  Briefcase: Briefcase,
 };
 
 const defaultServices = [
-  {
-    icon: PlaneTakeoff,
-    title: 'Air Freight',
-    description: 'Fast and reliable air cargo services from major global hubs directly to Tanzania.',
-    link: '/services#air-freight',
-  },
-  {
-    icon: Ship,
-    title: 'Sea Freight',
-    description: 'Cost-effective ocean freight solutions for larger shipments and bulk cargo.',
-    link: '/services#sea-freight',
-  },
-  {
-    icon: Container,
-    title: 'Road Freight',
-    description: 'Comprehensive ground transportation and last-mile delivery across Tanzania.',
-    link: '/services#road-freight',
-  },
-  {
-    icon: PackageCheck,
-    title: 'Consolidation',
-    description: 'Combine multiple packages into one shipment to optimize costs and efficiency.',
-    link: '/services#consolidation',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Customs Clearance',
-    description: 'Expert handling of all customs documentation and clearance procedures.',
-    link: '/services#customs',
-  },
-  {
-    icon: Zap,
-    title: 'Express Delivery',
-    description: 'Priority shipping options for time-sensitive cargo with guaranteed delivery.',
-    link: '/services#express',
-  },
+  { icon: PlaneTakeoff, title: 'Air freight', description: 'Fast international cargo for personal and commercial shipments.' },
+  { icon: Ship, title: 'Sea freight', description: 'Monthly UK shared containers and full container quotations.' },
+  { icon: Car, title: 'Vehicle shipping', description: 'Collection, inspection and export arrangements for vehicles.' },
+  { icon: ShoppingBag, title: 'Shop & Ship', description: 'Shop internationally using our receiving warehouse addresses.' },
+  { icon: ShoppingCart, title: 'Buy For Me', description: 'Request international purchasing and sourcing assistance.' },
+  { icon: Briefcase, title: 'Commercial cargo', description: 'Tailored freight, supplier collection and delivery arrangements.' },
 ];
 
 export function ServicesSection() {
@@ -68,9 +42,10 @@ export function ServicesSection() {
         icon: iconMap[s.icon] || PackageCheck,
         title: s.title,
         description: s.description,
-        link: `/services#${s.title?.toLowerCase().replace(/\s+/g, '-')}`,
       }))
     : defaultServices;
+
+  if (content && !content.is_visible) return null;
 
   return (
     <section className="section-padding bg-background overflow-hidden">
@@ -81,14 +56,16 @@ export function ServicesSection() {
           className={cn("text-center mb-10 sm:mb-16 scroll-animate", headerVisible && "visible")}
         >
           <span className="inline-block px-3 sm:px-4 py-2 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm uppercase tracking-wide mb-4">
-            {content?.subtitle || 'What We Offer'}
+            {content?.subtitle || 'One partner. Multiple solutions.'}
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            {content?.title || 'Our Services'}
+            {content?.title || 'Everything you need to move goods globally'}
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base lg:text-lg px-4">
-            {content?.description || "Complete logistics solutions from collection to delivery. We handle everything so you don't have to."}
-          </p>
+          {content?.description && (
+            <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base lg:text-lg px-4">
+              {content.description}
+            </p>
+          )}
         </div>
 
         {/* Services Grid */}
@@ -100,14 +77,14 @@ export function ServicesSection() {
               style={{ transitionDelay: `${index * 100}ms` }}
             >
               <Card className="h-full border-0 shadow-lg overflow-hidden bg-primary">
-                <CardContent className="p-5 sm:p-8">
+                <CardContent className="p-5 sm:p-8 flex flex-col h-full">
                   <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl bg-white flex items-center justify-center mb-4 sm:mb-6">
                     <service.icon className="w-6 h-6 sm:w-8 sm:h-8 text-brand-navy" />
                   </div>
                   <h3 className="font-heading text-lg sm:text-xl font-semibold mb-2 sm:mb-3 text-white">
                     {service.title}
                   </h3>
-                  <p className="text-white/80 leading-relaxed text-sm sm:text-base">
+                  <p className="text-white/80 leading-relaxed text-sm sm:text-base flex-1">
                     {service.description}
                   </p>
                 </CardContent>

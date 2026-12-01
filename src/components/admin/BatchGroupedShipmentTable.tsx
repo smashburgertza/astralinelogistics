@@ -149,7 +149,7 @@ export function BatchGroupedShipmentTable({
       
       const { error } = await supabase
         .from('shipments')
-        .update(updateData)
+        .update(updateData as any)
         .in('id', shipmentIds);
       
       if (error) throw error;

@@ -186,7 +186,7 @@ export function useUpdateExpenseCategory() {
     mutationFn: async ({ id, ...updates }: Partial<ExpenseCategory> & { id: string }) => {
       const { data, error } = await supabase
         .from('expense_categories')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();

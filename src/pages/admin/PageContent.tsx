@@ -17,7 +17,9 @@ const sectionLabels: Record<string, string> = {
   hero: 'Hero Section',
   partners: 'Partners Section',
   about: 'About Us Section',
-  services: 'Services Section',
+  network: 'International Network (Origins)',
+  services: 'Solutions / Services Section',
+  pricing: 'Shipping Cost Calculator',
   shop_for_me: 'Shop For Me Section',
   testimonials: 'Testimonials Section',
   contact: 'Contact Section',
@@ -469,7 +471,7 @@ function ContentEditor({
                         onChange={(e) => onArrayItemChange('services', index, 'title', e.target.value)}
                       />
                       <Input
-                        placeholder="Icon (e.g., Plane, Ship)"
+                        placeholder="Icon (Plane, Ship, Car, ShoppingBag, ShoppingCart, Briefcase, Truck)"
                         value={service.icon || ''}
                         onChange={(e) => onArrayItemChange('services', index, 'icon', e.target.value)}
                       />
@@ -498,6 +500,87 @@ function ContentEditor({
             >
               <Plus className="h-4 w-4 mr-2" /> Add Service
             </Button>
+          </div>
+        </div>
+      );
+
+    case 'network':
+      return (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Origins and their per-kg rates come live from Agents &amp; Regions → Regions &amp; Pricing. Here you can set the destination name and a short note for each origin card.
+          </p>
+          <div className="space-y-2">
+            <Label>Destination</Label>
+            <Input
+              placeholder="Tanzania"
+              value={content.destination || ''}
+              onChange={(e) => onContentChange('destination', e.target.value)}
+            />
+          </div>
+          <h4 className="font-semibold">Origin notes</h4>
+          <div className="space-y-3">
+            {(content.origin_notes || []).map((item: any, index: number) => (
+              <div key={index} className="flex gap-2 items-center">
+                <Input
+                  placeholder="Region code (e.g. uk, usa, china)"
+                  value={item.code || ''}
+                  onChange={(e) => onArrayItemChange('origin_notes', index, 'code', e.target.value.trim().toLowerCase())}
+                  className="w-48"
+                />
+                <Input
+                  placeholder="Note (e.g. Weekly air · monthly sea)"
+                  value={item.note || ''}
+                  onChange={(e) => onArrayItemChange('origin_notes', index, 'note', e.target.value)}
+                  className="flex-1"
+                />
+                <Button variant="ghost" size="icon" onClick={() => onRemoveArrayItem('origin_notes', index)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button variant="outline" size="sm" onClick={() => onAddArrayItem('origin_notes', { code: '', note: '' })}>
+              <Plus className="h-4 w-4 mr-2" /> Add Origin Note
+            </Button>
+          </div>
+        </div>
+      );
+
+    case 'pricing':
+      return (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Rates and handling fees come live from Agents &amp; Regions → Regions &amp; Pricing.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Destination</Label>
+              <Input value={content.destination || ''} placeholder="Tanzania" onChange={(e) => onContentChange('destination', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>WhatsApp number for quotes</Label>
+              <Input value={content.whatsapp || ''} placeholder="447521787777" onChange={(e) => onContentChange('whatsapp', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Air volumetric divisor (cm³/kg)</Label>
+              <Input type="number" value={content.air_divisor ?? 5000} onChange={(e) => onContentChange('air_divisor', Number(e.target.value))} />
+            </div>
+            <div className="space-y-2">
+              <Label>"How pricing works" title</Label>
+              <Input value={content.how_title || ''} onChange={(e) => onContentChange('how_title', e.target.value)} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>"How pricing works" text</Label>
+            <Textarea rows={3} value={content.how_text || ''} onChange={(e) => onContentChange('how_text', e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Highlighted note</Label>
+            <Input value={content.how_note || ''} onChange={(e) => onContentChange('how_note', e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Disclaimer under the calculator</Label>
+            <Textarea rows={2} value={content.disclaimer || ''} onChange={(e) => onContentChange('disclaimer', e.target.value)} />
           </div>
         </div>
       );

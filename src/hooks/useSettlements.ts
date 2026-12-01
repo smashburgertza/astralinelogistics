@@ -208,7 +208,7 @@ export function useUpdateSettlementStatus() {
 
       const { data, error } = await supabase
         .from('settlements')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();
