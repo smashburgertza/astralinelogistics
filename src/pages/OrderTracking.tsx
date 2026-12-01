@@ -57,53 +57,32 @@ export default function OrderTracking() {
   const [searchEmail, setSearchEmail] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState('');
 
-  const { data: orders, isLoading, refetch } = useQuery({
-    queryKey: ['order-tracking', submittedEmail],
+  const [searchPhone, setSearchPhone] = useState('');
+  const [submittedPhone, setSubmittedPhone] = useState('');
+
+  const { data: trackedOrders, isLoading, refetch } = useQuery({
+    queryKey: ['order-tracking', submittedEmail, submittedPhone],
     queryFn: async () => {
-      if (!submittedEmail) return [];
-      
-      const { data, error } = await supabase
-        .from('order_requests')
-        .select('*')
-        .eq('customer_email', submittedEmail.toLowerCase())
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return data as OrderRequest[];
-    },
-    enabled: !!submittedEmail,
-  });
-
-  const { data: orderItems } = useQuery({
-    queryKey: ['order-items', orders?.map(o => o.id)],
-    queryFn: async () => {
-      if (!orders?.length) return {};
-      
-      const { data, error } = await supabase
-        .from('order_items')
-        .select('*')
-        .in('order_request_id', orders.map(o => o.id));
-
-      if (error) throw error;
-      
-      // Group by order_request_id
-      const grouped: Record<string, OrderItem[]> = {};
-      data?.forEach(item => {
-        if (item.order_request_id) {
-          if (!grouped[item.order_request_id]) {
-            grouped[item.order_request_id] = [];
-          }
-          grouped[item.order_request_id].push(item as OrderItem);
-        }
+      if (!submittedEmail || !submittedPhone) return [];
+      const { data, error } = await supabase.rpc('track_order_requests', {
+        _email: submittedEmail,
+        _phone: submittedPhone,
       });
-      return grouped;
+      if (error) throw error;
+      return (data as unknown as (OrderRequest & { items: OrderItem[] })[]) || [];
     },
-    enabled: !!orders?.length,
+    enabled: !!submittedEmail && !!submittedPhone,
   });
+
+  const orders = trackedOrders as OrderRequest[] | undefined;
+  const orderItems: Record<string, OrderItem[]> = Object.fromEntries(
+    (trackedOrders || []).map((o) => [o.id, o.items || []])
+  );
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittedEmail(searchEmail.trim());
+    setSubmittedPhone(searchPhone.trim());
   };
 
   const getStatusIndex = (status: string): number => {
@@ -138,7 +117,7 @@ export default function OrderTracking() {
             Track Your Order
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Enter the email address you used when placing your Shop For Me order to view its status.
+            Enter the email address and phone number you used when placing your Shop For Me order to view its status.
           </p>
         </div>
       </section>
@@ -148,7 +127,7 @@ export default function OrderTracking() {
         <div className="container mx-auto max-w-xl">
           <Card>
             <CardContent className="pt-6">
-              <form onSubmit={handleSearch} className="flex gap-2">
+              <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -160,6 +139,14 @@ export default function OrderTracking() {
                     required
                   />
                 </div>
+                <Input
+                  type="tel"
+                  placeholder="Phone number"
+                  value={searchPhone}
+                  onChange={(e) => setSearchPhone(e.target.value)}
+                  className="flex-1"
+                  required
+                />
                 <Button type="submit" disabled={isLoading}>
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

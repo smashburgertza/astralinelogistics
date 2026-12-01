@@ -554,9 +554,11 @@ export function ShoppingAggregator({ category }: ShoppingAggregatorProps) {
         return sum + (duty?.amount || 0);
       }, 0);
 
-      const { data: orderRequest, error: orderError } = await supabase
+      const orderRequest = { id: crypto.randomUUID() };
+      const { error: orderError } = await supabase
         .from('order_requests')
         .insert({
+          id: orderRequest.id,
           customer_name: customerDetails.name,
           customer_email: customerDetails.email,
           customer_phone: customerDetails.phone,
@@ -567,9 +569,7 @@ export function ShoppingAggregator({ category }: ShoppingAggregatorProps) {
           estimated_duty: totalDuty,
           grand_total: totalProductCost + totalShipping + totalHandling + totalDuty,
           category: category || 'products',
-        })
-        .select()
-        .single();
+        });
 
       if (orderError) throw orderError;
 

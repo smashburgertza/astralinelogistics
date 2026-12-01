@@ -3238,6 +3238,14 @@ export type Database = {
         Returns: boolean
       }
       is_admin_or_employee: { Args: { _user_id: string }; Returns: boolean }
+      order_request_accepts_items: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      track_order_requests: {
+        Args: { _email: string; _phone: string }
+        Returns: Json
+      }
       user_has_region: {
         Args: {
           _region: Database["public"]["Enums"]["agent_region"]
