@@ -38,10 +38,10 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
   };
 
   return (
-    <section className="section-padding bg-muted/30 overflow-hidden">
+    <section className="section-padding bg-muted overflow-hidden">
       <div className="container mx-auto px-4">
         <div ref={ref} className={cn('text-center mb-10 sm:mb-14 scroll-animate', isVisible && 'visible')}>
-          <span className="inline-block px-3 sm:px-4 py-2 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm uppercase tracking-wide mb-4">
+          <span className="inline-block px-3 sm:px-4 py-2 rounded-full bg-primary text-brand-navy-deep font-bold text-xs sm:text-sm uppercase tracking-wide mb-4">
             {content?.subtitle || 'Our international network'}
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
@@ -66,19 +66,19 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
                   >
                     <Card
                       className={cn(
-                        'h-full overflow-hidden rounded-2xl border-0 bg-primary shadow-lg shadow-primary/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/40',
-                        isActive && 'ring-2 ring-brand-navy ring-offset-2 ring-offset-background'
+                        'h-full overflow-hidden rounded-2xl border-2 border-brand-navy/20 bg-card shadow-lg shadow-brand-navy/10 transition-all duration-300 hover:-translate-y-1 hover:border-brand-navy/50 hover:shadow-xl hover:shadow-brand-navy/20',
+                        isActive && 'border-brand-navy ring-2 ring-brand-navy/25'
                       )}
                     >
                       <CardContent className="p-5 sm:p-6 flex flex-col h-full">
                         <div className="flex items-start justify-between gap-3">
                           <div
-                            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-background flex items-center justify-center text-3xl sm:text-4xl shadow-sm"
+                            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-brand-navy/5 border border-brand-navy/10 flex items-center justify-center text-3xl sm:text-4xl"
                             aria-hidden
                           >
                             {origin.flag}
                           </div>
-                          <span className="inline-flex items-center rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                          <span className="inline-flex items-center rounded-full bg-primary px-3 py-1 text-xs font-bold text-brand-navy-deep shadow-sm">
                             → {destination}
                           </span>
                         </div>
@@ -87,20 +87,20 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
                           {origin.name}
                         </h3>
 
-                        <div className="mt-3 rounded-xl bg-background p-4 shadow-sm flex items-end justify-between gap-3">
+                        <div className="mt-3 rounded-xl bg-primary p-4 shadow-sm shadow-primary/30 flex items-end justify-between gap-3">
                           {origin.fromRate ? (
                             <>
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-navy-deep/80">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-navy-deep/85">
                                   {origin.rates.length > 1 ? 'From' : 'Rate'}
                                 </p>
                                 <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
                                   {currencySymbol(origin.fromRate.currency)}
                                   {origin.fromRate.ratePerKg.toLocaleString()}
-                                  <span className="text-base sm:text-lg font-semibold text-brand-navy-deep/80">/kg</span>
+                                  <span className="text-base sm:text-lg font-semibold text-brand-navy-deep/85">/kg</span>
                                 </p>
                               </div>
-                              <p className="text-xs font-semibold text-brand-navy-deep/70 text-right shrink-0 pb-0.5">
+                              <p className="text-xs font-bold text-brand-navy-deep/85 text-right shrink-0 pb-0.5">
                                 {origin.fromRate.handlingFee > 0
                                   ? `+ ${currencySymbol(origin.fromRate.currency)}${origin.fromRate.handlingFee.toLocaleString()} handling`
                                   : 'No handling fee'}
@@ -109,14 +109,14 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
                           ) : (
                             <>
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-navy-deep/80">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-navy-deep/85">
                                   Pricing
                                 </p>
                                 <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
                                   By quote
                                 </p>
                               </div>
-                              <p className="text-xs font-semibold text-brand-navy-deep/70 text-right shrink-0 pb-0.5">
+                              <p className="text-xs font-bold text-brand-navy-deep/85 text-right shrink-0 pb-0.5">
                                 On request
                               </p>
                             </>
@@ -125,30 +125,30 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
 
                         <div className="mt-3 flex flex-wrap gap-2">
                           {cargoTypes.includes('air') && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
                               <PlaneTakeoff className="w-3.5 h-3.5" /> Air cargo
                             </span>
                           )}
                           {cargoTypes.includes('sea') && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
                               <Ship className="w-3.5 h-3.5" /> Sea cargo
                             </span>
                           )}
                           {!cargoTypes.length && (
-                            <span className="inline-flex items-center rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                            <span className="inline-flex items-center rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
                               All services
                             </span>
                           )}
                         </div>
 
-                        <p className="text-brand-navy-deep/90 text-sm mt-3 flex-1">
+                        <p className="text-brand-navy-deep/70 text-sm mt-3 flex-1">
                           {notes[origin.code] ||
                             origin.rates.map(rateLabel).join(' · ') ||
                             'Contact us for a tailored quotation'}
                         </p>
 
                         <Button
-                          className="mt-4 w-full bg-brand-navy-deep text-primary-foreground hover:bg-brand-navy-deep/90 font-semibold"
+                          className="mt-4 w-full bg-brand-navy text-primary-foreground hover:bg-brand-navy-dark font-semibold"
                           onClick={() => handleDetails(origin.code)}
                         >
                           View rates &amp; route
