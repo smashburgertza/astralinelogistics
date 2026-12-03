@@ -1,0 +1,1 @@
+ALTER TABLE public.region_pricing DROP CONSTRAINT IF EXISTS region_pricing_region_key;
