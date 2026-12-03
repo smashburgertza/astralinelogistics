@@ -4,6 +4,8 @@
 export interface OriginRate {
   id: string;
   cargoType: 'air' | 'sea';
+  /** Original admin type for display; does not change estimate rules. */
+  displayCargoType?: string;
   serviceType: string | null;
   ratePerKg: number;
   handlingFee: number;
@@ -31,9 +33,11 @@ export interface EstimateResult {
 export const DEFAULT_AIR_DIVISOR = 5000;
 
 export function rateLabel(rate: OriginRate): string {
-  if (rate.cargoType === 'sea') return 'Sea cargo';
-  if (rate.serviceType === 'airport_to_airport') return 'Air cargo (airport to airport)';
-  return 'Air cargo (door to door)';
+  const cargoType = rate.displayCargoType || rate.cargoType;
+  const cargo = cargoType === 'air' ? 'Air cargo' : cargoType === 'sea' ? 'Sea cargo' : cargoType.replace(/_/g, ' ');
+  const service = rate.serviceType?.replace(/_/g, ' ');
+  if (service) return `${cargo} (${service})`;
+  return cargoType === 'air' ? `${cargo} (door to door)` : cargo;
 }
 
 export function currencySymbol(currency: string): string {

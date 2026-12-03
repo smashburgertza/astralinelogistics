@@ -8,7 +8,7 @@ export interface ShippingOrigin {
   name: string;
   flag: string;
   rates: OriginRate[];
-  /** Lowest per-kg rate, used as the "from" price on the origin card. */
+  /** Lowest per-kg rate retained for consumers that need a summary. */
   fromRate: OriginRate | null;
 }
 
@@ -25,6 +25,7 @@ export function useShippingOrigins() {
         .map((p) => ({
           id: p.id,
           cargoType: p.cargo_type === 'sea' ? 'sea' : 'air',
+          displayCargoType: p.cargo_type || undefined,
           serviceType: p.service_type,
           ratePerKg: Number(p.customer_rate_per_kg),
           handlingFee: Number(p.handling_fee) || 0,

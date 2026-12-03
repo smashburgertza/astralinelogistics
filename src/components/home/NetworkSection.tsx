@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ArrowRight, PlaneTakeoff, Ship } from 'lucide-react';
+import { ArrowRight, Package, PlaneTakeoff, Ship } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { usePageContent, PageContent } from '@/hooks/usePageContent';
 import { useShippingOrigins } from '@/hooks/useShippingOrigins';
-import { currencySymbol, rateLabel } from '@/lib/shippingEstimate';
+import { currencySymbol, formatMoney, rateLabel } from '@/lib/shippingEstimate';
 import { cn } from '@/lib/utils';
 
 interface NetworkSectionProps {
@@ -56,7 +56,6 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
           {isLoading
             ? [1, 2, 3].map((i) => <Skeleton key={i} className="h-64 rounded-2xl" />)
             : origins.map((origin, index) => {
-                const cargoTypes = Array.from(new Set(origin.rates.map((r) => r.cargoType)));
                 const isActive = activeCode === origin.code;
                 return (
                   <div
@@ -87,63 +86,45 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
                           {origin.name}
                         </h3>
 
-                        <div className="mt-3 rounded-xl bg-primary p-4 shadow-sm shadow-primary/30 flex items-end justify-between gap-3">
-                          {origin.fromRate ? (
-                            <>
-                              <div>
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-navy-deep/85">
-                                  {origin.rates.length > 1 ? 'From' : 'Rate'}
-                                </p>
-                                <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
-                                  {currencySymbol(origin.fromRate.currency)}
-                                  {origin.fromRate.ratePerKg.toLocaleString()}
-                                  <span className="text-base sm:text-lg font-semibold text-brand-navy-deep/85">/kg</span>
-                                </p>
-                              </div>
-                              <p className="text-xs font-bold text-brand-navy-deep/85 text-right shrink-0 pb-0.5">
-                                {origin.fromRate.handlingFee > 0
-                                  ? `+ ${currencySymbol(origin.fromRate.currency)}${origin.fromRate.handlingFee.toLocaleString()} handling`
-                                  : 'No handling fee'}
-                              </p>
-                            </>
-                          ) : (
-                            <>
-                              <div>
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-navy-deep/85">
-                                  Pricing
-                                </p>
-                                <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
-                                  By quote
-                                </p>
-                              </div>
-                              <p className="text-xs font-bold text-brand-navy-deep/85 text-right shrink-0 pb-0.5">
-                                On request
-                              </p>
-                            </>
-                          )}
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {cargoTypes.includes('air') && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
-                              <PlaneTakeoff className="w-3.5 h-3.5" /> Air cargo
-                            </span>
-                          )}
-                          {cargoTypes.includes('sea') && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
-                              <Ship className="w-3.5 h-3.5" /> Sea cargo
-                            </span>
-                          )}
-                          {!cargoTypes.length && (
-                            <span className="inline-flex items-center rounded-full bg-brand-navy/5 border border-brand-navy/20 px-3 py-1 text-xs font-semibold text-brand-navy-deep">
-                              All services
-                            </span>
-                          )}
-                        </div>
+                        {origin.rates.length ? (
+                          <ul className="mt-4 divide-y divide-brand-navy/15 border-y border-brand-navy/15">
+                            {origin.rates.map((rate) => {
+                              const cargoType = rate.displayCargoType || rate.cargoType;
+                              const Icon = cargoType === 'air' ? PlaneTakeoff : cargoType === 'sea' ? Ship : Package;
+                              return (
+                                <li key={rate.id} className="py-3">
+                                  <Button
+                                    variant="ghost"
+                                    onClick={() => handleDetails(origin.code)}
+                                    className="h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg p-2 text-left text-brand-navy-deep hover:bg-brand-navy/5"
+                                  >
+                                    <span className="flex items-start gap-2 text-sm font-semibold leading-snug">
+                                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-navy" aria-hidden />
+                                      <span className="min-w-0 break-words">{rateLabel(rate)}</span>
+                                    </span>
+                                    <span className="inline-flex max-w-full flex-wrap items-baseline gap-1 rounded-md bg-primary px-3 py-2 font-heading text-2xl font-extrabold leading-tight text-brand-navy-deep">
+                                      <span className="break-all">{formatMoney(rate.ratePerKg, rate.currency)}</span>
+                                      <span className="text-sm font-semibold">/kg</span>
+                                    </span>
+                                    <span className="text-xs font-medium text-brand-navy-deep/75">
+                                      {rate.handlingFee > 0
+                                        ? `+ ${formatMoney(rate.handlingFee, rate.currency)} handling`
+                                        : 'No handling fee'}
+                                    </span>
+                                  </Button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <div className="mt-4 rounded-lg bg-primary p-4 text-brand-navy-deep">
+                            <p className="font-heading text-2xl font-extrabold">By quote</p>
+                            <p className="mt-1 text-xs font-medium">Pricing on request</p>
+                          </div>
+                        )}
 
                         <p className="text-brand-navy-deep/70 text-sm mt-3 flex-1">
                           {notes[origin.code] ||
-                            origin.rates.map(rateLabel).join(' · ') ||
                             'Contact us for a tailored quotation'}
                         </p>
 

@@ -7,3 +7,4 @@
 - The active admin uses the operational overview and standalone ShippingRatesEditor; finance/agent routes are retired, with historical tables retained to avoid destroying linked customer records.
 - Customer payment recording updates customer invoices and payment records only, never bank balances or agent settlements.
 - Homepage visibility is controlled by page_content plus the two feature switches; Edit Homepage brings content, live shipping rates and shopping charges together.
+- Origin cards render every live rate individually, preserving the admin cargo/service labels for display without changing calculator chargeable-weight rules.
