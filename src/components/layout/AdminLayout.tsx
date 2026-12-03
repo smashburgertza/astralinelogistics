@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, PackageSearch, UsersRound, FileStack, Wallet,
   Settings2, LogOut, ChevronDown, UserCircle2,
-  Container, UserCog, TrendingUp, ShoppingCart, FileText, User, PiggyBank, ClipboardCheck
+  Globe, UserCog, TrendingUp, ShoppingCart, FileText, User, PiggyBank, ClipboardCheck
 } from 'lucide-react';
 import astralineLogo from '@/assets/astraline-logo-horizontal.svg';
 import { Button } from '@/components/ui/button';
@@ -56,25 +56,16 @@ interface NavItem {
 
 const mainNavItems: NavItem[] = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { label: 'My Dashboard', href: '/admin/my-dashboard', icon: User },
   { label: 'Shipments', href: '/admin/shipments', icon: PackageSearch, permission: 'manage_shipments', countKey: 'shipments' },
   { label: 'Customers', href: '/admin/customers', icon: UsersRound, permission: 'manage_customers', countKey: 'customers' },
-  { label: 'Billing', href: '/admin/billing', icon: FileStack, permission: 'manage_invoices', countKey: 'invoices' },
-  { label: 'Approvals', href: '/admin/approvals', icon: ClipboardCheck, permission: 'manage_invoices', countKey: 'approvals' },
+  { label: 'Invoices & Estimates', href: '/admin/billing', icon: FileStack, permission: 'manage_invoices', countKey: 'invoices' },
   { label: 'Shop Orders', href: '/admin/orders', icon: ShoppingCart, permission: 'manage_shipments', countKey: 'orders' },
 ];
 
-const financeNavItems: NavItem[] = [
-  { label: 'Bank Accounts', href: '/admin/bank-accounts', icon: PiggyBank, permission: 'view_reports' },
-  { label: 'B2B Agent', href: '/admin/settlements', icon: TrendingUp, permission: 'manage_invoices', countKey: 'settlements' },
-  { label: 'Expenses', href: '/admin/expenses', icon: Wallet, permission: 'manage_expenses', countKey: 'expenses' },
-  { label: 'Payroll', href: '/admin/payroll', icon: PiggyBank, permission: 'manage_settings' },
-];
-
 const managementNavItems: NavItem[] = [
-  { label: 'Page Content', href: '/admin/content', icon: FileText, permission: 'manage_settings' },
+  { label: 'Edit Homepage', href: '/admin/content', icon: FileText, permission: 'manage_settings' },
+  { label: 'Shipping Rates', href: '/admin/rates', icon: Globe, permission: 'manage_settings' },
   { label: 'Employees', href: '/admin/employees', icon: UserCog, permission: 'manage_settings' },
-  { label: 'Agents', href: '/admin/agents', icon: Container, permission: 'manage_agents' },
   { label: 'Settings', href: '/admin/settings', icon: Settings2, permission: 'manage_settings' },
 ];
 
@@ -96,7 +87,6 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
   };
 
   const filteredMainNav = useMemo(() => filterNavItems(mainNavItems), [hasPermission]);
-  const filteredFinanceNav = useMemo(() => filterNavItems(financeNavItems), [hasPermission]);
   const filteredManagementNav = useMemo(() => filterNavItems(managementNavItems), [hasPermission]);
 
   const getCount = (countKey?: keyof NonNullable<typeof counts>) => {
@@ -140,47 +130,6 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
               <SidebarGroupContent>
                 <SidebarMenu className="space-y-1 group-data-[collapsible=icon]:space-y-2">
                   {filteredMainNav.map((item) => {
-                    const count = getCount(item.countKey);
-                    return (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={isActive(item.href)}
-                          tooltip={item.label}
-                          className={cn(
-                            "transition-all duration-300 rounded-lg font-medium",
-                            isActive(item.href) 
-                              ? "bg-accent text-accent-foreground shadow-sm" 
-                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                          )}
-                        >
-                          <Link to={item.href} className="flex items-center justify-between w-full">
-                            <div className="flex items-center gap-2">
-                              <item.icon className="w-5 h-5 shrink-0" />
-                              <span className="transition-all duration-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:w-0">{item.label}</span>
-                            </div>
-                            {count > 0 && (
-                              <Badge variant="destructive" className="h-5 min-w-5 text-xs px-1.5 group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-0 group-data-[collapsible=icon]:right-0 group-data-[collapsible=icon]:scale-75">
-                                {count > 99 ? '99+' : count}
-                              </Badge>
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            {/* Finance */}
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-muted-foreground/70 uppercase text-[11px] font-semibold tracking-wider mb-2 transition-all duration-300">
-                Finance
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu className="space-y-1 group-data-[collapsible=icon]:space-y-2">
-                  {filteredFinanceNav.map((item) => {
                     const count = getCount(item.countKey);
                     return (
                       <SidebarMenuItem key={item.href}>

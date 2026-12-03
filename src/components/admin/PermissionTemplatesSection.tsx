@@ -55,9 +55,9 @@ const DEFAULT_TEMPLATES: PermissionTemplate[] = [
   },
   { 
     id: 'finance', 
-    name: 'Finance Team', 
-    description: 'Invoices and expenses management',
-    permissions: { manage_invoices: true, manage_expenses: true, view_reports: true }
+    name: 'Customer Billing', 
+    description: 'Customer invoices and estimates',
+    permissions: { manage_invoices: true, view_reports: true }
   },
 ];
 

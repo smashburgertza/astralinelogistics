@@ -19,7 +19,7 @@ export interface Employee {
 export const EMPLOYEE_ROLES = [
   { value: 'manager', label: 'Manager' },
   { value: 'operations', label: 'Operations' },
-  { value: 'finance', label: 'Finance' },
+  { value: 'finance', label: 'Customer Billing' },
   { value: 'customer_support', label: 'Customer Support' },
 ] as const;
 
@@ -27,9 +27,6 @@ export const PERMISSIONS = [
   { key: 'manage_shipments', label: 'Manage Shipments' },
   { key: 'manage_invoices', label: 'Manage Invoices' },
   { key: 'manage_customers', label: 'Manage Customers' },
-  { key: 'manage_agents', label: 'Manage Agents' },
-  { key: 'manage_expenses', label: 'Manage Expenses' },
-  { key: 'approve_expenses', label: 'Approve Expenses' },
   { key: 'view_reports', label: 'View Reports' },
   { key: 'manage_settings', label: 'Manage Settings' },
 ] as const;

@@ -36,12 +36,12 @@ import { ShopForMeChargesManagement } from '@/components/admin/ShopForMeChargesM
 import { ContainerPricingManagement } from '@/components/admin/ContainerPricingManagement';
 import { VehiclePricingManagement } from '@/components/admin/VehiclePricingManagement';
 import { VehicleDutyRatesManagement } from '@/components/admin/VehicleDutyRatesManagement';
-import { RegionManagement } from '@/components/admin/RegionManagement';
+import { ShippingRatesEditor } from '@/components/admin/ShippingRatesEditor';
 import { RegionDeliveryTimesManagement } from '@/components/admin/RegionDeliveryTimesManagement';
 import { ShippingCalculatorChargesManagement } from '@/components/admin/ShippingCalculatorChargesManagement';
 import { AirCargoPricingManagement } from '@/components/admin/AirCargoPricingManagement';
 import { ConversionAnalytics } from '@/components/admin/ConversionAnalytics';
-import { PricingCalculator } from '@/components/home/PricingCalculator';
+import { ShippingCostSection } from '@/components/home/ShippingCostSection';
 import { ShoppingAggregator } from '@/components/shopping/ShoppingAggregator';
 import { InvoiceEstimateSettings } from '@/components/admin/InvoiceEstimateSettings';
 import { PushNotificationSettings } from '@/components/admin/PushNotificationSettings';
@@ -134,6 +134,7 @@ const defaultSystem = {
 };
 
 export default function AdminSettingsPage() {
+  const [previewOrigin, setPreviewOrigin] = useState('');
   const { data: settings, isLoading } = useAllSettings();
   const updateSettings = useUpdateSettings();
   
@@ -479,14 +480,13 @@ export default function AdminSettingsPage() {
                   <DialogTitle>Shipping Calculator Preview</DialogTitle>
                 </DialogHeader>
                 <div className="mt-4">
-                  <PricingCalculator />
+                  <ShippingCostSection originCode={previewOrigin} onOriginChange={setPreviewOrigin} />
                 </div>
               </DialogContent>
             </Dialog>
           </div>
           <ShippingCalculatorChargesManagement />
-          <AirCargoPricingManagement />
-          <RegionManagement />
+          <ShippingRatesEditor />
           <Card>
             <CardHeader>
               <CardTitle>Container Shipping Pricing</CardTitle>

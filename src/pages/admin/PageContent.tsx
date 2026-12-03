@@ -11,11 +11,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Save, Eye, EyeOff, Plus, Trash2, GripVertical, Monitor, Star, Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { ShippingRatesEditor } from '@/components/admin/ShippingRatesEditor';
+import { FeatureVisibilitySettings } from '@/components/admin/FeatureVisibilitySettings';
+import { ShopForMeProductRatesManagement } from '@/components/admin/ShopForMeProductRatesManagement';
+import { ShopForMeVehicleRatesManagement } from '@/components/admin/ShopForMeVehicleRatesManagement';
+import { ShopForMeChargesManagement } from '@/components/admin/ShopForMeChargesManagement';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const sectionLabels: Record<string, string> = {
   hero: 'Hero Section',
-  partners: 'Partners Section',
+  partners: 'Operating Countries & Flags',
   about: 'About Us Section',
   network: 'International Network (Origins)',
   services: 'Solutions / Services Section',
@@ -38,7 +43,7 @@ export default function PageContentAdmin() {
       title: section.title,
       subtitle: section.subtitle,
       description: section.description,
-      content: section.content,
+      content: section.section_key === 'partners' ? { ...section.content, countries: section.content.countries || [{ name: 'United Kingdom', flag: '🇬🇧' }, { name: 'Germany', flag: '🇩🇪' }, { name: 'France', flag: '🇫🇷' }, { name: 'USA', flag: '🇺🇸' }, { name: 'China', flag: '🇨🇳' }, { name: 'Dubai', flag: '🇦🇪' }, { name: 'India', flag: '🇮🇳' }] } : structuredClone(section.content),
       is_visible: section.is_visible,
     });
   };
@@ -104,10 +109,15 @@ export default function PageContentAdmin() {
     });
   };
 
-  const sectionsArray = Array.isArray(sections) ? sections : [];
+  const order = Object.keys(sectionLabels);
+  const sectionsArray = (Array.isArray(sections) ? [...sections] : []).sort((a, b) => order.indexOf(a.section_key) - order.indexOf(b.section_key));
 
   return (
-    <AdminLayout title="Page Content" subtitle="Edit the content displayed on the public website">
+    <AdminLayout title="Edit Homepage" subtitle="Website content, shipping prices and Shop For Me">
+      <div className="mb-6 flex justify-end"><Button variant="outline" asChild><a href="/" target="_blank" rel="noreferrer"><Eye className="mr-2 h-4 w-4" />View Website</a></Button></div>
+      <Tabs defaultValue="content" className="space-y-6">
+        <TabsList className="flex h-auto flex-wrap justify-start"><TabsTrigger value="content">Homepage Content</TabsTrigger><TabsTrigger value="rates">Shipping Rates</TabsTrigger><TabsTrigger value="shopping">Shop For Me</TabsTrigger><TabsTrigger value="visibility">Visibility</TabsTrigger></TabsList>
+        <TabsContent value="content">
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map(i => (
@@ -151,6 +161,11 @@ export default function PageContentAdmin() {
           ))}
         </Accordion>
       )}
+        </TabsContent>
+        <TabsContent value="rates"><ShippingRatesEditor /></TabsContent>
+        <TabsContent value="shopping" className="space-y-6"><ShopForMeProductRatesManagement /><ShopForMeChargesManagement /><ShopForMeVehicleRatesManagement /></TabsContent>
+        <TabsContent value="visibility" className="space-y-6"><FeatureVisibilitySettings featureKey="shipping_calculator" title="Shipping Calculator" description="Customer shipping quotes" /><FeatureVisibilitySettings featureKey="shop_for_me" title="Shop For Me" description="Customer shopping requests" /></TabsContent>
+      </Tabs>
     </AdminLayout>
   );
 }
@@ -172,14 +187,6 @@ function SectionPreview({ section, onEdit }: { section: PageContent; onEdit: () 
         <Label className="text-muted-foreground text-xs">Description</Label>
         <p className="text-sm">{section.description || '-'}</p>
       </div>
-      {section.content && Object.keys(section.content).length > 0 && (
-        <div>
-          <Label className="text-muted-foreground text-xs">Additional Content</Label>
-          <pre className="text-xs bg-muted p-2 rounded mt-1 overflow-auto max-h-40">
-            {JSON.stringify(section.content, null, 2)}
-          </pre>
-        </div>
-      )}
       <div className="flex items-center gap-2 pt-2">
         <Button onClick={onEdit}>Edit Section</Button>
         <div className="flex items-center gap-2 ml-auto text-sm text-muted-foreground">
@@ -323,6 +330,8 @@ function ContentEditor({
     case 'hero':
       return (
         <div className="space-y-4">
+          <div className="space-y-2"><Label>Banner Image URL</Label><Input value={content.image_url || ''} onChange={e => onContentChange('image_url', e.target.value)} /></div>
+          <div className="grid gap-4 md:grid-cols-2"><div><Label>Quote Button Link</Label><Input value={content.cta_primary_url || '/contact'} onChange={e => onContentChange('cta_primary_url', e.target.value)} /></div><div><Label>Tracking Button Link</Label><Input value={content.cta_secondary_url || '/tracking'} onChange={e => onContentChange('cta_secondary_url', e.target.value)} /></div></div>
           <h4 className="font-semibold">CTA Buttons</h4>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -379,38 +388,11 @@ function ContentEditor({
       );
 
     case 'partners':
-      return (
-        <div className="space-y-4">
-          <h4 className="font-semibold">Partner Logos</h4>
-          <div className="space-y-3">
-            {(content.logos || []).map((logo: any, index: number) => (
-              <div key={index} className="flex gap-2 items-center">
-                <GripVertical className="h-5 w-5 text-muted-foreground" />
-                <Input
-                  placeholder="Partner Name"
-                  value={logo.name || ''}
-                  onChange={(e) => onArrayItemChange('logos', index, 'name', e.target.value)}
-                  className="flex-1"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onRemoveArrayItem('logos', index)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onAddArrayItem('logos', { name: '', placeholder: true })}
-            >
-              <Plus className="h-4 w-4 mr-2" /> Add Partner
-            </Button>
-          </div>
-        </div>
-      );
+      return <div className="space-y-4">
+        <div><Label>Bottom Caption</Label><Input value={content.caption || ''} onChange={e => onContentChange('caption', e.target.value)} /></div>
+        {(content.countries || [{ name: 'United Kingdom', flag: '🇬🇧' }, { name: 'Germany', flag: '🇩🇪' }, { name: 'France', flag: '🇫🇷' }, { name: 'USA', flag: '🇺🇸' }, { name: 'China', flag: '🇨🇳' }, { name: 'Dubai', flag: '🇦🇪' }, { name: 'India', flag: '🇮🇳' }]).map((item: any, index: number) => <div key={index} className="flex gap-2"><Input aria-label="Country name" value={item.name} onChange={e => onArrayItemChange('countries', index, 'name', e.target.value)} /><Input aria-label="Country flag" className="w-20" value={item.flag} onChange={e => onArrayItemChange('countries', index, 'flag', e.target.value)} /><Button variant="ghost" size="icon" aria-label="Remove country" onClick={() => onRemoveArrayItem('countries', index)}><Trash2 className="h-4 w-4" /></Button></div>)}
+        <Button variant="outline" onClick={() => onAddArrayItem('countries', { name: '', flag: '🌍' })}><Plus className="mr-2 h-4 w-4" />Add Country</Button>
+      </div>;
 
     case 'about':
       return (
@@ -508,7 +490,7 @@ function ContentEditor({
       return (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Origins and their per-kg rates come live from Agents &amp; Regions → Regions &amp; Pricing. Here you can set the destination name and a short note for each origin card.
+            Origins and their per-kg rates come live from Shipping Rates. Here you can set the destination name and a short note for each origin card.
           </p>
           <div className="space-y-2">
             <Label>Destination</Label>
@@ -550,7 +532,7 @@ function ContentEditor({
       return (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Rates and handling fees come live from Agents &amp; Regions → Regions &amp; Pricing.
+            Rates and handling fees come live from Shipping Rates.
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -896,9 +878,9 @@ function SectionLivePreview({ sectionKey, formData }: { sectionKey: string; form
             {formData.description || 'Trusted by leading brands & partners worldwide'}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            {(content.logos || []).map((logo: any, i: number) => (
+            {(content.countries || []).map((logo: any, i: number) => (
               <div key={i} className="px-4 py-2 bg-background rounded border">
-                <span className="font-bold text-muted-foreground">{logo.name}</span>
+                <span className="font-bold text-muted-foreground">{logo.flag} {logo.name}</span>
               </div>
             ))}
           </div>

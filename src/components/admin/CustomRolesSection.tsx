@@ -38,7 +38,7 @@ interface CustomRole {
 const DEFAULT_ROLES: CustomRole[] = [
   { id: 'manager', name: 'manager', label: 'Manager', description: 'Full access to all features', defaultPermissions: {} },
   { id: 'operations', name: 'operations', label: 'Operations', description: 'Manage shipments and logistics', defaultPermissions: {} },
-  { id: 'finance', name: 'finance', label: 'Finance', description: 'Handle invoices and expenses', defaultPermissions: {} },
+  { id: 'finance', name: 'finance', label: 'Customer Billing', description: 'Handle customer invoices and estimates', defaultPermissions: {} },
   { id: 'customer_support', name: 'customer_support', label: 'Customer Support', description: 'Assist customers', defaultPermissions: {} },
 ];
 

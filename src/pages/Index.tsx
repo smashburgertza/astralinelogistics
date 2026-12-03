@@ -10,41 +10,43 @@ import { PartnersSection } from '@/components/home/PartnersSection';
 
 import { ContactSection } from '@/components/home/ContactSection';
 import { CTASection } from '@/components/home/CTASection';
+import { usePageContent, PageContent } from '@/hooks/usePageContent';
 import { useFeatureVisibility } from '@/hooks/useFeatureVisibility';
 
 const Index = () => {
   const { showOnPublic: showShopForMe } = useFeatureVisibility('shop_for_me');
   const { showOnPublic: showShippingCalc } = useFeatureVisibility('shipping_calculator');
+  const { data } = usePageContent();
+  const sections = Array.isArray(data) ? data as PageContent[] : [];
+  const visible = (key: string) => sections.find(section => section.section_key === key)?.is_visible !== false;
   const [originCode, setOriginCode] = useState('');
 
   return (
     <div className="scroll-smooth">
-      <HeroSection />
-      <PartnersSection />
+      {visible("hero") && <HeroSection />}
+      {visible("partners") && <PartnersSection />}
       <section id="network">
-        <NetworkSection onSelectOrigin={setOriginCode} />
+        {visible("network") && <NetworkSection onSelectOrigin={setOriginCode} />}
       </section>
       <section id="services">
-        <ServicesSection />
+        {visible("services") && <ServicesSection />}
       </section>
-      {showShippingCalc && (
+      {showShippingCalc && visible("pricing") && (
         <section id="pricing">
           <ShippingCostSection originCode={originCode} onOriginChange={setOriginCode} />
         </section>
       )}
       <section id="about">
-        <AboutSection />
+        {visible("about") && <AboutSection />}
       </section>
-      {showShopForMe && (
-        <section id="shop-for-me">
-          <ShopForMeSection />
-        </section>
+      {showShopForMe && visible("shop_for_me") && (
+        <ShopForMeSection />
       )}
-      <TestimonialsSection />
+      {visible("testimonials") && <TestimonialsSection />}
       <section id="contact">
-        <ContactSection />
+        {visible("contact") && <ContactSection />}
       </section>
-      <CTASection />
+      {visible("cta") && <CTASection />}
     </div>
   );
 };

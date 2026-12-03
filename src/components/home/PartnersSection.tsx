@@ -1,3 +1,4 @@
+import { usePageContent, PageContent } from '@/hooks/usePageContent';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 const countries = [
@@ -11,6 +12,9 @@ const countries = [
 ];
 
 export function PartnersSection() {
+  const { data } = usePageContent('partners');
+  const content = data as PageContent | undefined;
+  const displayedCountries = content?.content?.countries || countries;
   const { ref, isVisible } = useScrollAnimation();
 
   return (
@@ -21,11 +25,11 @@ export function PartnersSection() {
           className={`scroll-animate ${isVisible ? 'visible' : ''}`}
         >
           <p className="text-center text-muted-foreground mb-8 text-sm uppercase tracking-widest font-medium">
-            We operate across 7 countries worldwide
+            {content?.description && !content.description.toLowerCase().includes('partner') ? content.description : `We operate across ${displayedCountries.length} countries worldwide`}
           </p>
           
           <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 lg:gap-14">
-            {countries.map((country, index) => (
+            {displayedCountries.map((country: { name: string; flag: string }, index: number) => (
               <div
                 key={country.name}
                 className="group flex items-center justify-center"
@@ -42,7 +46,7 @@ export function PartnersSection() {
           </div>
           
           <p className="text-center text-muted-foreground/60 mt-8 text-xs">
-            Delivering your packages from these locations to Tanzania
+            {content?.content?.caption || 'Delivering your packages from these locations to Tanzania'}
           </p>
         </div>
       </div>

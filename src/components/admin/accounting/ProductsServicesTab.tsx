@@ -40,13 +40,11 @@ import {
   ProductService,
 } from '@/hooks/useProductsServices';
 import { useServiceTypes } from '@/hooks/useServiceTypes';
-import { useChartOfAccounts } from '@/hooks/useAccounting';
 import { CURRENCY_SYMBOLS } from '@/lib/constants';
 import { GenericBulkActionsBar } from '@/components/admin/shared/GenericBulkActionsBar';
 
 export function ProductsServicesTab() {
   const { data: items, isLoading } = useProductsServices();
-  const { data: accounts } = useChartOfAccounts();
   const { data: serviceTypes } = useServiceTypes({ active: true });
   const createItem = useCreateProductService();
   const updateItem = useUpdateProductService();
@@ -70,7 +68,6 @@ export function ProductsServicesTab() {
     is_active: true,
   });
 
-  const revenueAccounts = accounts?.filter((a) => a.account_type === 'revenue') || [];
 
   const filteredItems = items?.filter(
     (item) =>
@@ -318,28 +315,6 @@ export function ProductsServicesTab() {
                     </div>
                   </div>
                 )}
-
-                <div className="space-y-2">
-                  <Label>Revenue Account (Optional)</Label>
-                  <Select
-                    value={formData.account_id || 'none'}
-                    onValueChange={(value) =>
-                      setFormData({ ...formData, account_id: value === 'none' ? '' : value })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select account" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">No account linked</SelectItem>
-                      {revenueAccounts.map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.account_code} - {account.account_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
 
                 <div className="flex items-center justify-between">
                   <Label>Active</Label>

@@ -16,7 +16,6 @@ import { useCreateInvoice } from '@/hooks/useInvoices';
 import { useCreateInvoiceItems } from '@/hooks/useInvoiceItems';
 import { useCustomers, useUninvoicedShipments } from '@/hooks/useShipments';
 import { useExchangeRates, convertToTZS } from '@/hooks/useExchangeRates';
-import { useChartOfAccounts } from '@/hooks/useAccounting';
 import { useProductsServices, SERVICE_TYPES } from '@/hooks/useProductsServices';
 import { CURRENCY_SYMBOLS } from '@/lib/constants';
 import { supabase } from '@/integrations/supabase/client';
@@ -65,7 +64,6 @@ export function CreateInvoiceDialog({ trigger }: CreateInvoiceDialogProps) {
   const { data: customers } = useCustomers();
   const { data: shipments } = useUninvoicedShipments();
   const { data: exchangeRates } = useExchangeRates();
-  const { data: accounts } = useChartOfAccounts();
   const { data: productsServices } = useProductsServices({ active: true });
 
   // Group products/services by type
@@ -78,15 +76,6 @@ export function CreateInvoiceDialog({ trigger }: CreateInvoiceDialogProps) {
       return acc;
     }, {} as Record<string, typeof productsServices>);
   }, [productsServices]);
-
-  // Group accounts by type for the dropdown
-  const groupedAccounts = useMemo(() => {
-    if (!accounts) return { revenue: [], expense: [] };
-    return {
-      revenue: accounts.filter(a => a.account_type === 'revenue'),
-      expense: accounts.filter(a => a.account_type === 'expense'),
-    };
-  }, [accounts]);
 
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(invoiceSchema),
@@ -368,7 +357,7 @@ export function CreateInvoiceDialog({ trigger }: CreateInvoiceDialogProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[calc(100vw-var(--sidebar-width,256px)-2rem)] sm:max-h-[calc(100vh-2rem)] h-[calc(100vh-2rem)] overflow-y-auto fixed right-4 left-auto top-4 translate-x-0 translate-y-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-5xl max-h-[calc(100vh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-primary">
             Generate Invoice
@@ -379,7 +368,7 @@ export function CreateInvoiceDialog({ trigger }: CreateInvoiceDialogProps) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Header Info */}
             <div className="rounded-lg border bg-card p-4">
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <FormField
                     control={form.control}

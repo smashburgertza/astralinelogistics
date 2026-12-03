@@ -36,7 +36,7 @@ export function HeroSection() {
       {/* Background Image with Parallax Effect */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
-        style={{ backgroundImage: `url(${heroImage})` }}
+        style={{ backgroundImage: `url(${content?.content?.image_url || heroImage})` }}
       />
       
       {/* Animated Gradient Overlay */}
@@ -77,7 +77,7 @@ export function HeroSection() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6 sm:mb-8 animate-fade-in">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-xs sm:text-sm text-white/90 font-medium">Trusted by 10,000+ customers worldwide</span>
+              <span className="text-xs sm:text-sm text-white/90 font-medium">{content?.subtitle || 'Trusted by 10,000+ customers worldwide'}</span>
             </div>
 
             <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.1] mb-4 sm:mb-6">
@@ -101,7 +101,7 @@ export function HeroSection() {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-12 opacity-0 animate-slide-up justify-center lg:justify-start" style={{ animationDelay: '0.4s', animationFillMode: 'forwards' }}>
               <Button size="lg" className="btn-gold group relative overflow-hidden w-full sm:w-auto" asChild>
-                <Link to="/tracking">
+                <Link to={content?.content?.cta_secondary_url || '/tracking'}>
                   <span className="relative z-10 flex items-center justify-center">
                     {content?.content?.cta_secondary || 'TRACK SHIPMENT'}
                     <MoveRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
@@ -109,7 +109,7 @@ export function HeroSection() {
                 </Link>
               </Button>
               <Button size="lg" className="group bg-white/10 backdrop-blur-sm border-2 border-white/30 text-white hover:bg-white hover:text-brand-navy transition-all duration-300 w-full sm:w-auto" asChild>
-                <Link to="/contact">
+                <Link to={content?.content?.cta_primary_url || '/contact'}>
                   {content?.content?.cta_primary || 'GET FREE QUOTE'}
                 </Link>
               </Button>
@@ -117,11 +117,11 @@ export function HeroSection() {
 
             {/* Stats Row */}
             <div className="flex flex-wrap gap-4 sm:gap-8 justify-center lg:justify-start opacity-0 animate-slide-up" style={{ animationDelay: '0.5s', animationFillMode: 'forwards' }}>
-              {[
+              {(content?.content?.stats?.length ? content.content.stats.map((stat: { value: string; label: string }, index: number) => ({ ...stat, icon: [Globe, Package, Plane][index % 3] })) : [
                 { icon: Globe, value: `${regions.length || 6}+`, label: 'Countries' },
                 { icon: Package, value: shipmentCount > 0 ? `${Math.floor(shipmentCount / 1000)}K+` : '10K+', label: 'Delivered' },
                 { icon: Plane, value: '24/7', label: 'Support' },
-              ].map((stat, index) => (
+              ]).map((stat: { icon: typeof Globe; value: string; label: string }, index: number) => (
                 <div key={stat.label} className="flex items-center gap-2 sm:gap-3 group">
                   <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />

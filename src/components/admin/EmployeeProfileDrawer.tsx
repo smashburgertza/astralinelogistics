@@ -63,9 +63,6 @@ interface PerformanceMetrics {
   totalRevenue: number;
   paidInvoices: number;
   pendingInvoices: number;
-  totalExpenses: number;
-  approvedExpenses: number;
-  pendingExpenses: number;
   monthlyData: Array<{
     month: string;
     estimates: number;
@@ -75,7 +72,7 @@ interface PerformanceMetrics {
   }>;
   recentActivity: Array<{
     id: string;
-    type: 'estimate' | 'invoice' | 'shipment' | 'expense';
+    type: 'estimate' | 'invoice' | 'shipment';
     description: string;
     date: Date;
     status?: string;
@@ -154,12 +151,6 @@ export function EmployeeProfileDrawer({ open, onOpenChange, employeeId }: Employ
         .select('id, tracking_number, created_at, status')
         .eq('created_by', employeeId);
 
-      // Expenses
-      const { data: expenses } = await supabase
-        .from('expenses')
-        .select('id, description, created_at, status, amount')
-        .or(`submitted_by.eq.${employeeId},created_by.eq.${employeeId}`);
-
       // Calculate monthly data for last 6 months
       const monthlyData = [];
       for (let i = 5; i >= 0; i--) {
@@ -232,8 +223,6 @@ export function EmployeeProfileDrawer({ open, onOpenChange, employeeId }: Employ
 
       const paidInvoices = invoices?.filter(i => i.status === 'paid') || [];
       const pendingInvoices = invoices?.filter(i => i.status === 'pending') || [];
-      const approvedExpenses = expenses?.filter(e => e.status === 'approved') || [];
-      const pendingExpenses = expenses?.filter(e => e.status === 'pending') || [];
 
       setMetrics({
         totalEstimates: estimates?.length || 0,
@@ -242,9 +231,6 @@ export function EmployeeProfileDrawer({ open, onOpenChange, employeeId }: Employ
         totalRevenue: paidInvoices.reduce((sum, i) => sum + Number(i.amount_in_tzs || i.amount), 0),
         paidInvoices: paidInvoices.length,
         pendingInvoices: pendingInvoices.length,
-        totalExpenses: expenses?.length || 0,
-        approvedExpenses: approvedExpenses.length,
-        pendingExpenses: pendingExpenses.length,
         monthlyData,
         recentActivity: recentActivity.slice(0, 10),
       });
@@ -331,7 +317,6 @@ export function EmployeeProfileDrawer({ open, onOpenChange, employeeId }: Employ
       case 'estimate': return <FileText className="w-4 h-4 text-violet-500" />;
       case 'invoice': return <DollarSign className="w-4 h-4 text-emerald-500" />;
       case 'shipment': return <Package className="w-4 h-4 text-blue-500" />;
-      case 'expense': return <DollarSign className="w-4 h-4 text-orange-500" />;
       default: return <AlertCircle className="w-4 h-4" />;
     }
   };
@@ -776,31 +761,6 @@ export function EmployeeProfileDrawer({ open, onOpenChange, employeeId }: Employ
                   </TabsContent>
                 </Tabs>
 
-                {/* Expenses Summary */}
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium flex items-center gap-2">
-                      <DollarSign className="w-4 h-4" />
-                      Expenses Summary
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      <div>
-                        <p className="text-2xl font-bold">{metrics.totalExpenses}</p>
-                        <p className="text-xs text-muted-foreground">Total</p>
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold text-emerald-600">{metrics.approvedExpenses}</p>
-                        <p className="text-xs text-muted-foreground">Approved</p>
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold text-amber-600">{metrics.pendingExpenses}</p>
-                        <p className="text-xs text-muted-foreground">Pending</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">

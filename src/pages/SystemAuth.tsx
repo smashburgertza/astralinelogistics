@@ -68,7 +68,7 @@ export default function SystemAuthPage() {
         navigate('/admin');
       } else if (userRole.role === 'employee') {
         toast.success('Welcome to Employee Portal!');
-        navigate('/admin/my-dashboard');
+        navigate('/admin');
       } else {
         await supabase.auth.signOut();
         throw new Error('You do not have employee access. Please contact administrator.');

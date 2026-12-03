@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -33,25 +33,19 @@ const CustomerPaymentsPage = lazy(() => import("./pages/customer/Payments"));
 
 
 // Admin Portal - lazy loaded
-const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminDashboard = lazy(() => import("./pages/admin/Overview"));
 const AdminShipmentsPage = lazy(() => import("./pages/admin/Shipments"));
 const AdminBillingPage = lazy(() => import("./pages/admin/Billing"));
 const AdminCustomersPage = lazy(() => import("./pages/admin/Customers"));
-const AdminExpensesPage = lazy(() => import("./pages/admin/Expenses"));
 const AdminOrderRequestsPage = lazy(() => import("./pages/admin/OrderRequests"));
 const AdminPageContentPage = lazy(() => import("./pages/admin/PageContent"));
-const AdminAgentsPage = lazy(() => import("./pages/admin/Agents"));
 const AdminEmployeesPage = lazy(() => import("./pages/admin/Employees"));
 const AdminSettingsPage = lazy(() => import("./pages/admin/Settings"));
-const AdminCommissionsPage = lazy(() => import("./pages/admin/Commissions"));
-const AdminEmployeeDashboard = lazy(() => import("./pages/admin/EmployeeDashboard"));
-const AdminBankAccountsPage = lazy(() => import("./pages/admin/BankAccounts"));
 const AdminProfilePage = lazy(() => import("./pages/admin/Profile"));
 const AdminNotificationsPage = lazy(() => import("./pages/admin/Notifications"));
-const AdminPayrollPage = lazy(() => import("./pages/admin/Payroll"));
 
-const AdminSettlementsPage = lazy(() => import("./pages/admin/Settlements"));
-const AdminApprovalsPage = lazy(() => import("./pages/admin/Approvals"));
+
+const AdminShippingRates = lazy(() => import("./pages/admin/ShippingRates"));
 
 const queryClient = new QueryClient();
 
@@ -106,8 +100,9 @@ const App = () => (
             
             
             {/* Admin Portal - Lazy Loaded with Permission Gates */}
-            <Route path="/admin" element={<Suspense fallback={<PageLoader />}><AdminDashboard /></Suspense>} />
-            <Route path="/admin/my-dashboard" element={<Suspense fallback={<PageLoader />}><AdminEmployeeDashboard /></Suspense>} />
+            <Route path="/admin" element={<PermissionGate redirectTo="/system"><Suspense fallback={<PageLoader />}><AdminDashboard /></Suspense></PermissionGate>} />
+            <Route path="/admin/my-dashboard" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/rates" element={<PermissionGate permission="manage_settings"><Suspense fallback={<PageLoader />}><AdminShippingRates /></Suspense></PermissionGate>} />
             <Route path="/admin/profile" element={<Suspense fallback={<PageLoader />}><AdminProfilePage /></Suspense>} />
             <Route path="/admin/notifications" element={<Suspense fallback={<PageLoader />}><AdminNotificationsPage /></Suspense>} />
             
@@ -120,23 +115,16 @@ const App = () => (
             
             {/* Billing - requires manage_invoices */}
             <Route path="/admin/billing" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_invoices"><AdminBillingPage /></PermissionGate></Suspense>} />
-            <Route path="/admin/approvals" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_invoices"><AdminApprovalsPage /></PermissionGate></Suspense>} />
-            <Route path="/admin/settlements" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_invoices"><AdminSettlementsPage /></PermissionGate></Suspense>} />
             
             {/* Expenses - requires manage_expenses */}
-            <Route path="/admin/expenses" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_expenses"><AdminExpensesPage /></PermissionGate></Suspense>} />
             
             {/* Finance - requires view_reports */}
-            <Route path="/admin/bank-accounts" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="view_reports"><AdminBankAccountsPage /></PermissionGate></Suspense>} />
-            <Route path="/admin/commissions" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="view_reports"><AdminCommissionsPage /></PermissionGate></Suspense>} />
             
             {/* Agents - requires manage_agents */}
-            <Route path="/admin/agents" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_agents"><AdminAgentsPage /></PermissionGate></Suspense>} />
             
             {/* Settings & Management - requires manage_settings */}
             <Route path="/admin/content" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_settings"><AdminPageContentPage /></PermissionGate></Suspense>} />
             <Route path="/admin/employees" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_settings"><AdminEmployeesPage /></PermissionGate></Suspense>} />
-            <Route path="/admin/payroll" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_settings"><AdminPayrollPage /></PermissionGate></Suspense>} />
             <Route path="/admin/settings" element={<Suspense fallback={<PageLoader />}><PermissionGate permission="manage_settings"><AdminSettingsPage /></PermissionGate></Suspense>} />
             
             <Route path="*" element={<NotFound />} />

@@ -33,6 +33,7 @@ export function useInvoices(filters?: {
       let query = supabase
         .from('invoices')
         .select('*, customers(name, email, company_name), shipments(tracking_number, origin_region, customer_name, total_weight_kg)')
+        .is('agent_id', null)
         .order('created_at', { ascending: false });
 
       if (filters?.status && filters.status !== 'all') {
@@ -170,24 +171,9 @@ export function useRecordPayment() {
 
   return useMutation({
     mutationFn: async (params: RecordPaymentParams) => {
-      const isSplitPayment = params.splits && params.splits.length > 0;
-      
-      // Parallel fetch: invoice data and bank account balances
-      const allAccountIds = isSplitPayment 
-        ? params.splits!.map(s => s.accountId) 
-        : (params.depositAccountId ? [params.depositAccountId] : []);
-
-      const [invoiceResult, bankAccountsResult] = await Promise.all([
-        supabase
-          .from('invoices')
-          .select('amount, amount_paid, invoice_number, currency, invoice_direction, agent_id')
-          .eq('id', params.invoiceId)
-          .single(),
-        allAccountIds.length > 0 
-          ? supabase.from('bank_accounts').select('id, current_balance').in('id', allAccountIds)
-          : Promise.resolve({ data: [], error: null }),
-      ]);
-
+      const invoiceResult = await supabase.from('invoices')
+        .select('amount, amount_paid, invoice_number, currency')
+        .eq('id', params.invoiceId).single();
       if (invoiceResult.error) throw invoiceResult.error;
       const currentInvoice = invoiceResult.data;
 
@@ -195,17 +181,6 @@ export function useRecordPayment() {
       const currentPaid = Number(currentInvoice.amount_paid || 0);
       const newTotalPaid = currentPaid + params.amount;
       const isFullyPaid = newTotalPaid >= totalAmount;
-
-      // Determine if this is an outgoing payment (to agent)
-      const isB2BPaymentToAgent = currentInvoice.invoice_direction === 'from_agent' && currentInvoice.agent_id;
-
-      // Build bank account balance map
-      const bankAccountBalanceMap: Record<string, number> = {};
-      if (bankAccountsResult.data) {
-        bankAccountsResult.data.forEach(ba => {
-          bankAccountBalanceMap[ba.id] = Number(ba.current_balance) || 0;
-        });
-      }
 
       // Prepare invoice update
       const updates: TablesUpdate<'invoices'> = {
@@ -229,19 +204,15 @@ export function useRecordPayment() {
       };
 
       const insertPayment = async () => {
-        const paymentAmount = isSplitPayment 
-          ? params.splits!.reduce((sum, s) => sum + s.amount, 0) 
-          : (params.amountInPaymentCurrency ?? params.amount);
-        
+        const paymentAmount = params.amountInPaymentCurrency ?? params.amount;
+
         const paymentInsert = {
           invoice_id: params.invoiceId,
           amount: paymentAmount,
           currency: params.paymentCurrency,
           payment_method: params.paymentMethod,
           paid_at: params.paymentDate,
-          stripe_payment_id: isSplitPayment 
-            ? (params.reference ? `${params.reference} (Split: ${params.splits!.length} accounts)` : `Split payment: ${params.splits!.length} accounts`)
-            : (params.reference || null),
+          stripe_payment_id: params.reference || null,
           verification_status: 'verified',
           status: 'completed',
           verified_at: new Date().toISOString(),
@@ -249,40 +220,12 @@ export function useRecordPayment() {
         return supabase.from('payments').insert(paymentInsert);
       };
 
-      const updateBankBalances = async () => {
-        // For outgoing payments (to agent), we subtract from balance
-        // For incoming payments (from agent or customer), we add to balance
-        const balanceMultiplier = isB2BPaymentToAgent ? -1 : 1;
-        
-        if (isSplitPayment && params.splits) {
-          const updatePromises = params.splits.map(async (split) => {
-            const currentBalance = bankAccountBalanceMap[split.accountId] || 0;
-            const newBalance = currentBalance + (split.amount * balanceMultiplier);
-            return supabase
-              .from('bank_accounts')
-              .update({ current_balance: newBalance })
-              .eq('id', split.accountId);
-          });
-          return Promise.all(updatePromises);
-        } else if (params.depositAccountId && bankAccountBalanceMap[params.depositAccountId] !== undefined) {
-          const currentBalance = bankAccountBalanceMap[params.depositAccountId];
-          // Use the actual payment amount in payment currency, not the invoice currency amount
-          const paymentAmount = params.amountInPaymentCurrency ?? params.amount;
-          const newBalance = currentBalance + (paymentAmount * balanceMultiplier);
-          return supabase
-            .from('bank_accounts')
-            .update({ current_balance: newBalance })
-            .eq('id', params.depositAccountId);
-        }
-        return null;
-      };
-
       // Execute all core operations in parallel
-      const [invoiceUpdateResult] = await Promise.all([
+      const [invoiceUpdateResult, paymentResult] = await Promise.all([
         updateInvoice(),
         insertPayment(),
-        updateBankBalances(),
       ]);
+      if (paymentResult.error) throw paymentResult.error;
       if (invoiceUpdateResult.error) throw invoiceUpdateResult.error;
 
       return invoiceUpdateResult.data;
@@ -290,11 +233,8 @@ export function useRecordPayment() {
     onSuccess: () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
-      queryClient.invalidateQueries({ queryKey: ['bank-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['payments'] });
       queryClient.invalidateQueries({ queryKey: ['customer-payments'] });
-      queryClient.invalidateQueries({ queryKey: ['agent-balance'] });
-      queryClient.invalidateQueries({ queryKey: ['all-agent-balances'] });
       toast.success('Payment recorded successfully');
     },
     onError: (error) => {
