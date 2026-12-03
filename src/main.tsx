@@ -2,5 +2,12 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { ModuleErrorBoundary } from "./components/ModuleErrorBoundary";
+import { installModuleRecovery } from "./lib/moduleRecovery";
 
-createRoot(document.getElementById("root")!).render(<App />);
+installModuleRecovery();
+
+const root = document.getElementById("root");
+if (root) {
+  createRoot(root).render(<ModuleErrorBoundary><App /></ModuleErrorBoundary>);
+}
