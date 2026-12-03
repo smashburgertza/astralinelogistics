@@ -30,6 +30,7 @@ export default {
           navy: "hsl(var(--brand-navy))",
           "navy-dark": "hsl(var(--brand-navy-dark))",
           "navy-light": "hsl(var(--brand-navy-light))",
+          "navy-deep": "hsl(var(--brand-navy-deep))",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",

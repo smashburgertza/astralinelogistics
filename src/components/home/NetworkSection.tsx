@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, PlaneTakeoff, Ship } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -54,41 +54,120 @@ export function NetworkSection({ onSelectOrigin }: NetworkSectionProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {isLoading
-            ? [1, 2, 3].map((i) => <Skeleton key={i} className="h-52 rounded-xl" />)
-            : origins.map((origin) => (
-                <Card
-                  key={origin.code}
-                  className={cn(
-                    'h-full border-2 shadow-md transition-all',
-                    activeCode === origin.code ? 'border-primary shadow-lg' : 'border-transparent'
-                  )}
-                >
-                  <CardContent className="p-6 flex flex-col h-full">
-                    <div className="text-4xl mb-3" aria-hidden>{origin.flag}</div>
-                    <h3 className="font-heading text-xl font-semibold text-foreground">{origin.name}</h3>
-                    <p className="font-heading text-2xl font-bold text-brand-navy mt-2">
-                      {origin.fromRate
-                        ? `${origin.rates.length > 1 ? 'From ' : ''}${currencySymbol(origin.fromRate.currency)}${origin.fromRate.ratePerKg}/kg`
-                        : 'By quote'}
-                    </p>
-                    <p className="text-muted-foreground text-sm mt-2 flex-1">
-                      {notes[origin.code] || origin.rates.map(rateLabel).join(' · ') || 'Contact us for a tailored quotation'}
-                    </p>
-                    <Button variant="outline" className="mt-4 w-full" onClick={() => handleDetails(origin.code)}>
-                      Shipping details
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+            ? [1, 2, 3].map((i) => <Skeleton key={i} className="h-64 rounded-2xl" />)
+            : origins.map((origin, index) => {
+                const cargoTypes = Array.from(new Set(origin.rates.map((r) => r.cargoType)));
+                const isActive = activeCode === origin.code;
+                return (
+                  <div
+                    key={origin.code}
+                    className={cn('scroll-animate-scale h-full', isVisible && 'visible')}
+                    style={{ transitionDelay: `${index * 80}ms` }}
+                  >
+                    <Card
+                      className={cn(
+                        'h-full overflow-hidden rounded-2xl border-0 bg-primary shadow-lg shadow-primary/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/40',
+                        isActive && 'ring-2 ring-brand-navy ring-offset-2 ring-offset-background'
+                      )}
+                    >
+                      <CardContent className="p-5 sm:p-6 flex flex-col h-full">
+                        <div className="flex items-start justify-between gap-3">
+                          <div
+                            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-background flex items-center justify-center text-3xl sm:text-4xl shadow-sm"
+                            aria-hidden
+                          >
+                            {origin.flag}
+                          </div>
+                          <span className="inline-flex items-center rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                            → {destination}
+                          </span>
+                        </div>
+
+                        <h3 className="font-heading text-xl sm:text-2xl font-bold text-brand-navy-deep mt-4">
+                          {origin.name}
+                        </h3>
+
+                        <div className="mt-3 rounded-xl bg-background p-4 shadow-sm flex items-end justify-between gap-3">
+                          {origin.fromRate ? (
+                            <>
+                              <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-navy-deep/80">
+                                  {origin.rates.length > 1 ? 'From' : 'Rate'}
+                                </p>
+                                <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
+                                  {currencySymbol(origin.fromRate.currency)}
+                                  {origin.fromRate.ratePerKg.toLocaleString()}
+                                  <span className="text-base sm:text-lg font-semibold text-brand-navy-deep/80">/kg</span>
+                                </p>
+                              </div>
+                              <p className="text-xs font-semibold text-brand-navy-deep/70 text-right shrink-0 pb-0.5">
+                                {origin.fromRate.handlingFee > 0
+                                  ? `+ ${currencySymbol(origin.fromRate.currency)}${origin.fromRate.handlingFee.toLocaleString()} handling`
+                                  : 'No handling fee'}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-navy-deep/80">
+                                  Pricing
+                                </p>
+                                <p className="font-heading text-2xl sm:text-3xl font-extrabold leading-none text-brand-navy-deep mt-1">
+                                  By quote
+                                </p>
+                              </div>
+                              <p className="text-xs font-semibold text-brand-navy-deep/70 text-right shrink-0 pb-0.5">
+                                On request
+                              </p>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {cargoTypes.includes('air') && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                              <PlaneTakeoff className="w-3.5 h-3.5" /> Air cargo
+                            </span>
+                          )}
+                          {cargoTypes.includes('sea') && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                              <Ship className="w-3.5 h-3.5" /> Sea cargo
+                            </span>
+                          )}
+                          {!cargoTypes.length && (
+                            <span className="inline-flex items-center rounded-full bg-background px-3 py-1 text-xs font-semibold text-brand-navy-deep shadow-sm">
+                              All services
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-brand-navy-deep/90 text-sm mt-3 flex-1">
+                          {notes[origin.code] ||
+                            origin.rates.map(rateLabel).join(' · ') ||
+                            'Contact us for a tailored quotation'}
+                        </p>
+
+                        <Button
+                          className="mt-4 w-full bg-brand-navy-deep text-primary-foreground hover:bg-brand-navy-deep/90 font-semibold"
+                          onClick={() => handleDetails(origin.code)}
+                        >
+                          View rates &amp; route
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+                );
+              })}
         </div>
 
         {active && (
-          <div className="mt-8 rounded-xl bg-brand-navy text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+          <div className="mt-8 rounded-xl bg-brand-navy text-primary-foreground p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-4 justify-between">
             <div>
               <h3 className="font-heading text-xl sm:text-2xl font-bold">
                 {active.flag} {active.name} → {destination}
               </h3>
-              <p className="text-white/80 mt-2">
+              <p className="text-primary-foreground/80 mt-2">
                 {notes[active.code] ? `${notes[active.code]}. ` : ''}
                 {active.rates.length
                   ? active.rates.map((r) => `${rateLabel(r)}: ${currencySymbol(r.currency)}${r.ratePerKg}/kg`).join(' · ')
