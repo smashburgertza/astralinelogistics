@@ -19,6 +19,7 @@ import ShopForMe from "./pages/ShopForMe";
 import OrderTracking from "./pages/OrderTracking";
 import AboutPage from "./pages/About";
 import ContactPage from "./pages/Contact";
+import ServiceLandingPage from "./pages/services/ServiceLandingPage";
 import NotFound from "./pages/NotFound";
 import { CookieConsent } from "./components/consent/CookieConsent";
 
@@ -84,6 +85,7 @@ const App = () => (
               <Route path="/order-tracking" element={<OrderTracking />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/services/:slug" element={<ServiceLandingPage />} />
             </Route>
             
             {/* Auth */}

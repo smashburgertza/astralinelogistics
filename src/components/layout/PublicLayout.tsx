@@ -4,6 +4,7 @@ import { PublicNavbar } from './PublicNavbar';
 import { Mail, Phone, MapPin, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 import astralineLogoWhite from '@/assets/astraline-logo-white-full.svg';
 import { useActiveRegions } from '@/hooks/useRegions';
+import { SEO_LANDING_PAGES } from '@/lib/seoLandingPages';
 
 const scrollToSection = (sectionId: string, navigate: ReturnType<typeof useNavigate>, location: ReturnType<typeof useLocation>) => {
   if (location.pathname !== '/') {
@@ -111,6 +112,18 @@ export function PublicLayout() {
                 </li>
               </ul>
             </div>
+          </div>
+        </div>
+
+        {/* Service pages */}
+        <div className="border-t border-white/10">
+          <div className="container mx-auto px-4 py-6">
+            <h4 className="font-heading font-semibold text-sm mb-3">Shipping Services</h4>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm">
+              {SEO_LANDING_PAGES.map((p) => (
+                <li key={p.slug}><Link to={`/services/${p.slug}`} className="text-white/70 hover:text-primary transition-colors">{p.h1}</Link></li>
+              ))}
+            </ul>
           </div>
         </div>
 

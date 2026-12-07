@@ -15,6 +15,13 @@
       "when": 1796290908608,
       "tag": "0001_allow_multiple_rates_per_country",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796657140194,
+      "tag": "0002_lock_notifications_agent_addresses",
+      "breakpoints": true
     }
   ]
 }
