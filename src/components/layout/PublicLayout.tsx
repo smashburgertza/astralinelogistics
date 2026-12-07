@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { CookieSettingsLink } from '@/components/consent/CookieConsent';
 import { PublicNavbar } from './PublicNavbar';
@@ -26,6 +27,22 @@ const scrollToSection = (sectionId: string, navigate: ReturnType<typeof useNavig
 export function PublicLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // One canonical URL per public page on the primary domain (service pages set their own).
+  useEffect(() => {
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"][data-site-canonical]');
+    if (location.pathname.startsWith('/services/')) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'canonical';
+      link.dataset.siteCanonical = 'true';
+      document.head.appendChild(link);
+    }
+    link.href = `https://astralinelogistics.com${location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '')}`;
+  }, [location.pathname]);
   const { data: regions } = useActiveRegions();
 
   return (
@@ -102,13 +119,13 @@ export function PublicLayout() {
                 <li className="flex items-start gap-3">
                   <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
                   <div className="text-white/70">
-                    <p>UK: +44 7521 787 777</p>
-                    <p>TZ: +255 693 300 300</p>
+                    <p>UK: <a href="tel:+447521787777" data-ga-location="footer" className="hover:text-primary transition-colors">+44 7521 787 777</a></p>
+                    <p>TZ: <a href="tel:+255693300300" data-ga-location="footer" className="hover:text-primary transition-colors">+255 693 300 300</a></p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
-                  <span className="text-white/70 break-all">info@astralinelogistics.com</span>
+                  <a href="mailto:info@astralinelogistics.com" data-ga-location="footer" className="text-white/70 break-all hover:text-primary transition-colors">info@astralinelogistics.com</a>
                 </li>
               </ul>
             </div>

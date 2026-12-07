@@ -24,6 +24,26 @@ export function sanitizeParams(params: Params = {}): Params {
   return out;
 }
 
+/** Removes query parameters that could identify a person before a URL reaches GA. */
+export function sanitizeUrl(href: string): string {
+  try {
+    const url = new URL(href);
+    for (const [key, value] of Array.from(url.searchParams.entries())) {
+      if (BLOCKED_KEYS.test(key) || LOOKS_PERSONAL.test(value) || /token|code|session|ref_id/i.test(key)) {
+        url.searchParams.delete(key);
+      }
+    }
+    url.hash = '';
+    return url.toString();
+  } catch {
+    return href.split('?')[0];
+  }
+}
+
+function syncPageLocation() {
+  window.gtag?.('set', { page_location: sanitizeUrl(location.href) });
+}
+
 let installed = false;
 
 /** Loads GA4 once. Consent Mode defaults in index.html decide what it may store. */
@@ -51,6 +71,17 @@ export function installAnalytics() {
   window.gtag('js', new Date());
   // First page view comes from config; later route changes come from GA4's
   // enhanced measurement (browser history events), so none are sent manually.
+  // Keep the address GA records free of personal query parameters, on every route change.
+  for (const method of ['pushState', 'replaceState'] as const) {
+    const original = history[method].bind(history);
+    history[method] = (...args: Parameters<History['pushState']>) => {
+      original(...args);
+      syncPageLocation();
+    };
+  }
+  window.addEventListener('popstate', syncPageLocation);
+
+  syncPageLocation();
   window.gtag('config', GA_MEASUREMENT_ID, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,

@@ -8,5 +8,6 @@
 - Customer payment recording updates customer invoices and payment records only, never bank balances or agent settlements.
 - Homepage visibility is controlled by page_content plus the two feature switches; Edit Homepage brings content, live shipping rates and shopping charges together.
 - Origin cards render every live rate individually, preserving the admin cargo/service labels for display without changing calculator chargeable-weight rules.
-- Analytics: GA4 loads once from `src/lib/analytics.ts` behind Consent Mode v2 defaults in index.html and the banner in `src/components/consent`; send events only via `trackEvent` (strips personal data) and never send manual page_views (GA4 history tracking covers SPA routes).
+- Analytics: GA4 loads once from `src/lib/analytics.ts` behind Consent Mode v2 defaults in index.html and the banner in `src/components/consent`; send events only via `trackEvent` (strips personal data) and never send manual page_views (GA4 history tracking covers SPA routes); page_location is always passed through `sanitizeUrl` so personal query parameters never reach GA.
 - SEO service pages: content lives in `src/lib/seoLandingPages.ts` rendered by `/services/:slug`; never add prices, addresses or delivery times there (tested), and add each new slug to `public/sitemap.xml`.
+- Public pages get one canonical on https://astralinelogistics.com from PublicLayout; /services pages set their own.
