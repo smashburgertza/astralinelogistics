@@ -14,6 +14,7 @@ import { useFeatureVisibility } from '@/hooks/useFeatureVisibility';
 import { cn } from '@/lib/utils';
 import astralineLogo from '@/assets/astraline-logo-full.svg';
 import astralineLogoWhite from '@/assets/astraline-logo-white.svg';
+import { SEO_LANDING_PAGES } from '@/lib/seoLandingPages';
 
 export function PublicNavbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -194,6 +195,7 @@ export function PublicNavbar() {
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-8">
               {navItems.map((item) => (
+                <div key={item.href} className="relative group/nav">
                 <a 
                   key={item.href}
                   href={item.href}
@@ -209,6 +211,18 @@ export function PublicNavbar() {
                     isActiveNav(item.sectionId) ? "w-full" : "w-0 group-hover:w-full"
                   )} />
                 </a>
+                {item.sectionId === 'services' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 invisible opacity-0 group-hover/nav:visible group-hover/nav:opacity-100 group-focus-within/nav:visible group-focus-within/nav:opacity-100 transition-opacity z-50">
+                    <ul className="w-[34rem] grid grid-cols-2 gap-1 rounded-xl border bg-background p-3 shadow-xl">
+                      {SEO_LANDING_PAGES.map((p) => (
+                        <li key={p.slug}>
+                          <Link to={`/services/${p.slug}`} className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-primary/10 hover:text-primary">{p.h1}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                </div>
               ))}
             </div>
 

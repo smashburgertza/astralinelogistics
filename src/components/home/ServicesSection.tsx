@@ -3,6 +3,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { cn } from '@/lib/utils';
 import { usePageContent, PageContent } from '@/hooks/usePageContent';
+import { Link } from 'react-router-dom';
+import { SEO_LANDING_PAGES } from '@/lib/seoLandingPages';
 
 const iconMap: Record<string, LucideIcon> = {
   Plane: PlaneTakeoff,
@@ -92,6 +94,18 @@ export function ServicesSection() {
             </div>
           ))}
         </div>
+
+        {/* Crawlable links to every service page */}
+        <nav aria-label="Shipping services" className="mt-10 sm:mt-14">
+          <h3 className="font-heading text-lg sm:text-xl font-semibold text-foreground text-center mb-4">Explore our shipping services</h3>
+          <ul className="flex flex-wrap justify-center gap-2 sm:gap-3">
+            {SEO_LANDING_PAGES.map((p) => (
+              <li key={p.slug}>
+                <Link to={`/services/${p.slug}`} className="inline-block rounded-full border border-brand-navy/20 px-4 py-2 text-sm font-medium text-brand-navy hover:bg-primary hover:text-white transition-colors">{p.h1}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );
