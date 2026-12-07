@@ -9,6 +9,7 @@ import { ShipmentTimeline } from '@/components/tracking/ShipmentTimeline';
 import { ParcelList } from '@/components/tracking/ParcelList';
 import { useTrackShipment } from '@/hooks/useTrackShipment';
 import { format } from 'date-fns';
+import { trackEvent } from '@/lib/analytics';
 
 const statusColors: Record<string, string> = {
   collected: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -34,6 +35,8 @@ export default function TrackingPage() {
     e.preventDefault();
     if (inputValue.trim()) {
       setSearchedTracking(inputValue.trim().toUpperCase());
+      // Never send the tracking number itself.
+      trackEvent('shipment_track_search', { tool: 'shipment' });
     }
   };
 

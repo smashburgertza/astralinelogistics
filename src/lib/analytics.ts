@@ -64,6 +64,10 @@ export function installAnalytics() {
       if (!link) return;
       if (/wa\.me|whatsapp\.com/i.test(link.href)) {
         trackEvent('whatsapp_click', { link_location: link.dataset.gaLocation || location.pathname });
+      } else if (/^tel:/i.test(link.href)) {
+        trackEvent('phone_click', { link_location: link.dataset.gaLocation || location.pathname });
+      } else if (/^mailto:/i.test(link.href)) {
+        trackEvent('email_click', { link_location: link.dataset.gaLocation || location.pathname });
       }
     },
     true,

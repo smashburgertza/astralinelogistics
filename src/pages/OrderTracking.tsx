@@ -18,6 +18,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { trackEvent } from '@/lib/analytics';
 
 type OrderStatus = 'pending' | 'confirmed' | 'purchased' | 'shipped' | 'delivered' | 'cancelled';
 
@@ -83,6 +84,7 @@ export default function OrderTracking() {
     e.preventDefault();
     setSubmittedEmail(searchEmail.trim());
     setSubmittedPhone(searchPhone.trim());
+    trackEvent('shipment_track_search', { tool: 'shop_for_me_order' });
   };
 
   const getStatusIndex = (status: string): number => {
