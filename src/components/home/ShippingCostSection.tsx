@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { usePageContent, PageContent } from '@/hooks/usePageContent';
 import { useShippingOrigins } from '@/hooks/useShippingOrigins';
 import { calculateEstimate, formatMoney, rateLabel, DEFAULT_AIR_DIVISOR } from '@/lib/shippingEstimate';
 import { whatsappLink } from '@/lib/whatsapp';
+import { trackEvent } from '@/lib/analytics';
 
 interface ShippingCostSectionProps {
   originCode: string;
@@ -48,6 +49,21 @@ export function ShippingCostSection({ originCode, onOriginChange }: ShippingCost
     [rate, kg, l, w, h, divisor]
   );
 
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!touched.current || !estimate || !origin) return;
+    const t = setTimeout(() => {
+      trackEvent('shipping_calculator_use', {
+        origin: origin.name,
+        service: rate ? rateLabel(rate) : 'quote',
+        weight_kg: Number(kg) || 0,
+        estimate_value: Math.round(estimate.total),
+        currency: estimate.currency,
+      });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [estimate]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (content && !content.is_visible) return null;
 
   const quoteText = origin
@@ -55,7 +71,7 @@ export function ShippingCostSection({ originCode, onOriginChange }: ShippingCost
     : 'Hello Astraline, I would like a shipping quote.';
 
   return (
-    <section className="section-padding bg-background overflow-hidden">
+    <section className="section-padding bg-background overflow-hidden" onPointerDownCapture={() => (touched.current = true)} onKeyDownCapture={() => (touched.current = true)}>
       <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
         <div>
           <span className="inline-block px-3 sm:px-4 py-2 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm uppercase tracking-wide mb-4">
@@ -146,7 +162,7 @@ export function ShippingCostSection({ originCode, onOriginChange }: ShippingCost
             </div>
 
             <Button asChild className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-              <a href={whatsappLink(c.whatsapp, quoteText)} target="_blank" rel="noopener noreferrer">
+              <a href={whatsappLink(c.whatsapp, quoteText)} target="_blank" rel="noopener noreferrer" data-ga-location="shipping_calculator" onClick={() => trackEvent('generate_lead', { lead_type: 'shipping_quote', origin: origin?.name })}>
                 <MessageCircle className="w-4 h-4 mr-2" /> Request quote on WhatsApp
               </a>
             </Button>

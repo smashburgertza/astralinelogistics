@@ -1,4 +1,5 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { CookieSettingsLink } from '@/components/consent/CookieConsent';
 import { PublicNavbar } from './PublicNavbar';
 import { Mail, Phone, MapPin, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 import astralineLogoWhite from '@/assets/astraline-logo-white-full.svg';
@@ -121,6 +122,7 @@ export function PublicLayout() {
               <div className="flex gap-4 sm:gap-6">
                 <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
                 <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
+                <CookieSettingsLink className="hover:text-primary transition-colors" />
               </div>
             </div>
           </div>

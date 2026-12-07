@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
 import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -88,6 +89,7 @@ export default function ContactPage() {
       });
 
       if (error) throw error;
+      trackEvent('contact_form_submit', { form_location: 'contact_page' });
 
       toast({
         title: 'Message Sent!',

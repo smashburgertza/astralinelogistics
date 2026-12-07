@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { CookieSettingsLink } from "@/components/consent/CookieConsent";
 
 const NotFound = () => {
   const location = useLocation();
@@ -16,6 +17,7 @@ const NotFound = () => {
         <a href="/" className="text-primary underline hover:text-primary/90">
           Return to Home
         </a>
+        <div className="mt-4"><CookieSettingsLink className="text-sm text-muted-foreground underline" /></div>
       </div>
     </div>
   );

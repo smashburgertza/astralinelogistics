@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -121,6 +122,7 @@ export function ContactSection() {
       });
 
       if (error) throw error;
+      trackEvent('contact_form_submit', { form_location: 'homepage' });
 
       toast({
         title: 'Message Sent!',

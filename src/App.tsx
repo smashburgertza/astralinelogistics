@@ -20,6 +20,7 @@ import OrderTracking from "./pages/OrderTracking";
 import AboutPage from "./pages/About";
 import ContactPage from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import { CookieConsent } from "./components/consent/CookieConsent";
 
 // Customer Portal - lazy loaded
 const CustomerDashboard = lazy(() => import("./pages/customer/Dashboard"));
@@ -73,6 +74,7 @@ const App = () => (
           <Toaster />
           <Sonner />
         <BrowserRouter>
+          <CookieConsent />
           <Routes>
             {/* Public Routes */}
             <Route element={<PublicLayout />}>

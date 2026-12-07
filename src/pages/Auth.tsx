@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plane, Lock, User, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,7 @@ export default function AuthPage() {
         }
         const { error } = await signUp(identifier, password, fullName);
         if (error) throw error;
+        trackEvent('sign_up', { method: 'email', source: 'auth_page' });
         toast.success('Account created! You can now sign in.');
         setIsSignUp(false);
       } else {

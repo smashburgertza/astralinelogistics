@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -126,6 +127,7 @@ export function InlineAuthGate({
             toast.error(error.message);
           }
         } else {
+          trackEvent('sign_up', { method: 'email', source: 'inline_gate' });
           // Track signup conversion (user_id will be null since signup just completed)
           const sessionId = getSessionId();
           await supabase

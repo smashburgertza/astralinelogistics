@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { Plus, Trash2, Loader2, ExternalLink, ShoppingCart, Calculator, Package, CheckCircle2, Globe, Search, Sparkles, Edit3, RefreshCw, AlertCircle, User, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -589,6 +590,7 @@ export function ShoppingAggregator({ category }: ShoppingAggregatorProps) {
         .insert(orderItems);
 
       if (itemsError) throw itemsError;
+      trackEvent('generate_lead', { lead_type: 'shop_for_me_order', item_count: items.length, category: category || 'products' });
 
       toast.success('Order request submitted successfully! We will contact you soon.', {
         description: 'You can track your order status at /order-tracking',
